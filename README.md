@@ -134,7 +134,7 @@ $status->trx;
 
 ```php
 $link = DzWallet::createPaymentLink(2500, [
-    'reference' => 'ORD1042',     // optional, max 15: letters, digits, _ -   (same reference + amount = same link)
+    'reference' => 'ORD1042',     // optional, max 15: letters, digits, _ -
     'days'      => 7,             // 1-30
     'note'      => 'Room 12',     // max 100
     'email'     => 'customer@example.dz',   // the link is emailed
@@ -144,8 +144,15 @@ $link = DzWallet::createPaymentLink(2500, [
 $link->url;  $link->printUrl;  $link->status;  $link->expiresAt;  $link->isOpen();
 
 DzWallet::paymentLink('ORD1042');              // status
-DzWallet::reactivatePaymentLink('ORD1042');    // same link and QR code, validity restarts
+// Reactivate only an unused expired link after checking its status.
+// DzWallet::reactivatePaymentLink('ORD1042');
 ```
+
+### Retrying a payment link
+
+Save a unique `reference` for each order before creating its link. If the request times out, look up the link by reference first. If you retry creation, reuse that reference and keep the amount, note, validity period, email and callback URL unchanged. A conflict (HTTP 409) means you should review the original order. Generating a fresh reference can create a second payable link.
+
+Once checkout has started, reactivation can be blocked even if the link expires. Confirm the original payment outcome before collecting again.
 
 ## Errors
 
