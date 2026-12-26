@@ -184,7 +184,7 @@ class DzWalletClient
     /**
      * @param array{note?:string, days?:int, reference?:string, ipn_url?:string, email?:string} $options
      *
-     * The same reference with the same amount returns the same link (safe to call twice).
+     * Retry with the original reference and unchanged payment details. 
      */
     public function createPaymentLink(float|int|string $amount, array $options = []): PaymentLink
     {
@@ -216,7 +216,7 @@ class DzWalletClient
         return $this->makeLink($json);
     }
 
-    /** Re-opens an expired or closed link: same link and QR code, validity restarts. */
+    /** Reopen an unused expired link. A prior checkout can block reactivation. */
     public function reactivatePaymentLink(string $reference): PaymentLink
     {
         $json = $this->send(fn () => $this->keyedRequest()->post('/api/payment-links/' . rawurlencode($reference) . '/reactivate'));
